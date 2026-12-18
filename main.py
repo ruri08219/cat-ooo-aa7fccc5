@@ -72,7 +72,9 @@ def validate_entry(text):
 
     Returns a list of failed-check messages (empty when all pass).
     Checks: 1-200 characters, not only white space, a single line
-    with no newline characters, and no leading/trailing whitespace.
+    with no newline characters, no leading/trailing whitespace, and
+    no control characters (a stray control byte would still count
+    as text but renders as garbage in the judge's view).
     """
     failures = []
     char_count = len(text)
@@ -89,6 +91,12 @@ def validate_entry(text):
         failures.append(
             "no-surrounding-whitespace: entry has leading or trailing "
             "whitespace"
+        )
+    control = [ch for ch in text if ord(ch) < 32 or ord(ch) == 127]
+    if control:
+        failures.append(
+            "no-control-characters: entry contains %d control "
+            "character(s)" % len(control)
         )
     return failures
 
@@ -113,8 +121,9 @@ def check_entry():
                 )
         else:
             print(
-                "check %s OK: %d chars, %d bytes"
-                % (name, len(text), byte_count)
+                "check %s OK: %d chars, %d bytes, stdout-discipline "
+                "clean (no control characters, no surrounding "
+                "whitespace)" % (name, len(text), byte_count)
             )
     return 0 if ok else 1
 
